@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Market Pulse</title>
+<meta name="description" content="Pocket analyst for US stocks, ETFs and commodities: live quotes, valuation (P/E, PEG, P/B, fair value), sector money flows, insider and congressional trades, and a live news bar.">
+<meta name="theme-color" content="#0e0b0a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pulse">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="top">
+  <div class="bar">
+    <h1>Market <b>Pulse</b></h1>
+    <span id="status" class="status">Offline</span>
+    <button id="refresh" class="icon" aria-label="Refresh now">↻</button>
+    <button id="openSettings" class="icon" aria-label="Settings">⚙</button>
+  </div>
+  <div class="ticker" aria-label="Latest market news"><div id="tape" class="tape"><span>Add your free Finnhub key in settings to start live data and news.</span></div></div>
+</header>
+
+<main>
+  <!-- MARKETS -->
+  <section id="v-markets" class="view">
+    <div class="hero">
+      <p class="kicker" id="mktState">US market</p>
+      <h2 id="headline">Live market overview</h2>
+      <div id="indices" class="indices"></div>
+    </div>
+    <div class="pad">
+      <div class="row-h"><h3>Watchlist</h3>
+        <form id="addForm" class="inline"><input id="addSym" placeholder="Add ticker e.g. NVDA" autocapitalize="characters" autocomplete="off"><button>Add</button></form>
+      </div>
+      <div id="watch" class="list"></div>
+      <h3>News</h3>
+      <div id="newsList" class="news"></div>
+    </div>
+  </section>
+
+  <!-- ANALYZE -->
+  <section id="v-analyze" class="view" hidden>
+    <div class="pad">
+      <form id="searchForm" class="search">
+        <input id="q" placeholder="Search a stock or ETF (AAPL, VOO, Tesla…)" autocomplete="off" autocapitalize="characters">
+        <button>Analyze</button>
+      </form>
+      <div id="suggest" class="suggest"></div>
+      <div id="analysis"><p class="empty">Type a ticker to see its valuation, fair-value estimates, analyst views, insider and politician trades, and news.</p></div>
+    </div>
+  </section>
+
+  <!-- FLOWS -->
+  <section id="v-flows" class="view" hidden>
+    <div class="hero">
+      <p class="kicker">Where the money is flowing</p>
+      <h2 id="flowHead">Sector and asset rotation</h2>
+      <div class="seg" role="tablist">
+        <button data-range="d" class="on">Today</button><button data-range="w">13 wk</button><button data-range="y">52 wk</button>
+      </div>
+    </div>
+    <div class="pad">
+      <h3>US sectors</h3><div id="sectors" class="bars"></div>
+      <h3>Asset classes</h3><div id="assets" class="bars"></div>
+      <h3>Style & size</h3><div id="styles" class="bars"></div>
+      <p class="note">Flow is measured by relative price performance of the most-traded ETF for each group (a standard rotation proxy). Ranked strongest to weakest.</p>
+    </div>
+  </section>
+
+  <!-- COMMODITIES -->
+  <section id="v-comm" class="view" hidden>
+    <div class="hero">
+      <p class="kicker">Commodities</p>
+      <h2 id="commHead">Metals, energy, crops</h2>
+    </div>
+    <div class="pad">
+      <div id="comms" class="grid"></div>
+      <p class="note">Prices shown are the main US-listed ETFs that track each commodity, so they update live with the stock market.</p>
+    </div>
+  </section>
+
+  <!-- SMART MONEY -->
+  <section id="v-smart" class="view" hidden>
+    <div class="hero">
+      <p class="kicker">Smart money</p>
+      <h2>Who is buying and selling</h2>
+      <div class="seg" id="smartSeg">
+        <button data-s="congress" class="on">Politicians</button><button data-s="insiders">Insiders</button><button data-s="funds">Fund managers</button>
+      </div>
+    </div>
+    <div class="pad"><div id="smart"></div></div>
+  </section>
+</main>
+
+<nav id="tabs">
+  <button data-v="markets" class="on"><i>◉</i>Markets</button>
+  <button data-v="analyze"><i>⌕</i>Analyze</button>
+  <button data-v="flows"><i>⇄</i>Flows</button>
+  <button data-v="comm"><i>◆</i>Commod.</button>
+  <button data-v="smart"><i>★</i>Smart $</button>
+</nav>
+
+<dialog id="settings">
+  <form method="dialog" id="setForm">
+    <h2>Settings</h2>
+    <p>Live data comes straight from these services to your phone. Keys are stored only on this device.</p>
+    <label for="fhKey">Finnhub API key <small>(required, free)</small></label>
+    <input id="fhKey" autocomplete="off" spellcheck="false" placeholder="e.g. cq1ab2cd3…">
+    <p class="small">Get one free in 1 minute at <a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io/register</a>. Powers quotes, valuation, news, insiders, analysts.</p>
+    <label for="fmpKey">Financial Modeling Prep key <small>(optional)</small></label>
+    <input id="fmpKey" autocomplete="off" spellcheck="false" placeholder="optional">
+    <p class="small">Adds US Senate and House trade disclosures and extra ratios. Free key at <a href="https://site.financialmodelingprep.com/register" target="_blank" rel="noopener">financialmodelingprep.com</a>.</p>
+    <label for="refreshSec">Auto-refresh every</label>
+    <select id="refreshSec"><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="300">5 minutes</option><option value="0">Off</option></select>
+    <div class="acts"><button type="button" id="closeSet" class="ghost">Close</button><button id="saveKeys" value="save">Save</button></div>
+    <p class="small">For information only, not financial advice. Data can be delayed or incomplete.</p>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

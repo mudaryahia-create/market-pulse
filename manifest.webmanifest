@@ -1,0 +1,14 @@
+{
+  "name": "Market Pulse",
+  "short_name": "Pulse",
+  "description": "US stocks, ETFs and commodities: valuation, money flows, smart-money trades and live news.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e0b0a",
+  "theme_color": "#ff4a1c",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
